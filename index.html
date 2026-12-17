@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#032743">
   <title>深蓝潜行 · 大堡礁探险</title>
   <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0NCA0MCI+CjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDI9IjAiIHkyPSIxIj48c3RvcCBzdG9wLWNvbG9yPSIjZmZmYTk1Ii8+PHN0b3Agb2Zmc2V0PSIuNTEiIHN0b3AtY29sb3I9IiNmZmNlMzciLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmZjk5MjAiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz4KPHBhdGggZmlsbD0idXJsKCNnKSIgc3Ryb2tlPSIjZmZlYTgxIiBzdHJva2Utd2lkdGg9IjEuMiIgZD0iTTEyIDM2bDMtNVEtNiAyMSA0IDEycS0xLTYgOC03IDMtNiAxMC0yIDctNCAxMCAyIDkgMSA4IDcgMTAgOS0xMSAxOWwzIDVxLTEwIDMtMjAgMFoiLz4KPHBhdGggc3Ryb2tlPSIjZDc4MjFkIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBkPSJNNSAxM2wxMiAxNU0xMiA2bDcgMjJNMjIgNHYyNU0zMiA2bC03IDIyTTM5IDEzTDI3IDI4TTE1IDMyaDE0Ii8+PC9zdmc+Cg==" type="image/svg+xml">
@@ -154,10 +154,127 @@ button.primary:hover,button.primary:focus-visible{background:#d5fffa;box-shadow:
 }
 @media(max-height:540px){:root{font-size:11px}header{top:12px}footer{bottom:12px}#panel{padding:1.5rem}}
 
+/* Keep the ocean fixed while allowing the handbook and route list to scroll. */
+html,body{overscroll-behavior:none}
+body{-webkit-user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
+#sea,#hud{touch-action:none}
+#panel{touch-action:pan-y;overscroll-behavior:contain}
+button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.touch{
+  --top:max(clamp(14px,3vh,44px),env(safe-area-inset-top) + 10px);
+  --bottom:max(clamp(18px,3.2vh,42px),env(safe-area-inset-bottom) + 14px);
+  --left:max(var(--gutter),env(safe-area-inset-left) + 14px);
+  --right:max(var(--gutter),env(safe-area-inset-right) + 14px);
+  --stick:clamp(112px,min(16vw,18vh),166px);
+  --skill:clamp(72px,min(9.8vw,11.4vh),100px)
+}
+.touch header,.touch footer,#touchControls{left:var(--left);right:var(--right)}
+.touch header{top:var(--top)}
+.touch footer,#touchControls{bottom:var(--bottom)}
+.touch footer{justify-content:center;gap:clamp(15px,2.4vw,38px)}
+.touch .keys{display:none}
+.touch .depth{gap:.6em}
+.touch .depth b{font-size:1.68rem}
+.touch .depth svg{width:2rem}
+.touch .guide{display:flex;width:auto;border-radius:4rem;padding:0 1.15em}
+.touch .guide span{display:block}
+.touch button:not(.zone){min-height:44px}
+.touch button.round{min-width:44px}
+.touch #choose{margin-top:-6px;margin-bottom:-3px}
+.touch #panel{max-height:calc(100% - var(--top) - var(--bottom));font-size:max(14px,1rem)}
+.touch #panel.is-map{max-height:calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px)}
+.touch #panel .close{min-width:44px;font-size:1rem;top:1.1rem;right:1.1rem}
+.touch .zone img{min-height:46px}
+.touch #warning{white-space:nowrap}
+#touchControls{position:absolute;display:flex;justify-content:space-between;align-items:flex-end}
+#joystick,.skills button{
+  position:relative;isolation:isolate;pointer-events:auto;touch-action:none;
+  border-radius:50%;padding:0;border:1px solid #c1f8ff83;
+  color:#eaffff;box-shadow:0 4px 16px #00233855,inset 0 1px 12px #74faff24
+}
+#joystick{
+  width:var(--stick);height:var(--stick);display:grid;place-items:center;
+  background:radial-gradient(circle,#04385050 25%,#032a42a3 64%,#055372a6);
+  cursor:grab
+}
+#joystick i{position:absolute;inset:0}
+#joystick svg{width:100%;height:100%;stroke-width:.43;opacity:.85}
+#joystick>* , .skills button>*{pointer-events:none}
+#joystick .knob{
+  display:grid;place-items:center;width:42%;aspect-ratio:1;
+  border-radius:50%;border:1px solid #befff9d6;box-shadow:0 3px 9px #00122866,inset 0 0 16px #95fff966;
+  background:linear-gradient(#a7fffcd9,#4fcbcfc9);transition:transform .15s ease-out
+}
+#joystick .knob:after{content:"";width:18%;aspect-ratio:1;background:#133d58aa;border-radius:50%}
+#joystick.held{cursor:grabbing;border-color:var(--mint)}
+#joystick.held .knob{background:var(--mint);transition:none}
+.skills{display:flex;align-items:flex-end;gap:calc(var(--skill)*.18)}
+.skills button{
+  --accent:var(--mint);width:var(--skill);height:var(--skill);flex-direction:column;
+  gap:.16em;font-size:clamp(14px,1.42vw,17px);font-weight:600;
+  background:#03273db8;border-color:var(--accent)
+}
+.skills button:before{
+  content:"";position:absolute;inset:3px;border-radius:50%;
+  background:conic-gradient(var(--accent) var(--fill,100%),transparent 0);
+  -webkit-mask:radial-gradient(closest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));
+  mask:radial-gradient(closest-side,transparent calc(100% - 3px),#000 calc(100% - 2px))
+}
+.skills button svg{color:var(--accent);width:1.9em;height:1.9em}
+#touchDash{--accent:#ffdb81;margin-bottom:calc(var(--skill)*.48)}
+.skills button.used{background:#00152baf;border-color:#a4cbdd77}
+.skills button.used svg{color:#c1d8e3;opacity:.74}
+.skills button:active{background:#126887;transform:scale(.94)}
+
+@media(max-width:880px){
+  .touch .score{padding-right:.15em}
+  .touch .right{gap:.55rem}
+  .touch #choose{margin-top:-10px;margin-bottom:-6px}
+}
+@media(max-width:760px){
+  .touch .shells span,.touch .score small{display:none}
+  .touch .guide{width:44px;padding:0;border-radius:50%}
+  .touch .guide span{display:none}
+}
+@media(max-width:660px), (max-height:480px){
+  .touch{--stick:100px;--skill:64px}
+  .touch .depth,.touch .tools{margin-bottom:0}
+  .touch .skills button{font-size:12px}
+  .touch #warning{top:calc(var(--top) + 118px)}
+  .touch #panel{font-size:13px;padding:1.6rem}
+  .touch #panel h2{font-size:1.65rem}
+}
+@media(max-width:538px){
+  .touch footer{flex-direction:column;gap:6px}
+  .touch .depth small{display:none}
+  .touch .depth b{font-size:1.35rem}
+  .touch .depth i{display:none}
+  .touch #touchDash{margin-bottom:0}
+  .touch .skills{flex-direction:column-reverse;gap:9px}
+  .touch .atlas-heading{gap:.6rem}
+  .touch .atlas-heading button{padding:0 .9rem}
+}
+
 </style>
+
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="./app-180.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="深蓝潜行">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <style>
+    #offlineNotice{
+      position:fixed;z-index:3;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));
+      white-space:nowrap;font-size:14px;letter-spacing:.025em;background:#02273ae6;color:#cefff5;
+      border:1px solid #8af3e94f;box-shadow:0 4px 22px #03172830;padding:8px 15px;border-radius:22px;pointer-events:none;
+    }
+    #overlay:not([hidden])~#offlineNotice{display:none}
+    @media(max-width:710px){#offlineNotice{top:16%;bottom:auto;font-size:12px;}}
+  </style>
 </head>
 <body>
-  <canvas id="sea" aria-label="大堡礁潜水冒险。按 D 或右方向键前进，H 打开潜水手册。"></canvas>
+  <canvas id="sea" aria-label="大堡礁潜水冒险。向右推摇杆或按 D、右方向键前进，点书本或按 H 打开潜水手册。"></canvas>
   <div class="shade"></div>
   <main id="hud">
     <header>
@@ -186,10 +303,19 @@ button.primary:hover,button.primary:focus-visible{background:#d5fffa;box-shadow:
         <div><kbd class="ability" id="sonar">Space</kbd>声呐</div>
       </div>
       <div class="tools">
-        <button class="guide" id="guide" title="潜水手册 (H)"><i data-icon="book"></i><span>潜水手册</span></button>
+        <button class="guide" id="guide" title="潜水手册 (H)" aria-label="潜水手册"><i data-icon="book"></i><span>潜水手册</span></button>
         <button class="round" id="full" title="全屏 (F)" aria-label="全屏" data-icon="expand"></button>
       </div>
     </footer>
+    <div id="touchControls" hidden>
+      <div id="joystick" role="group" aria-label="游动摇杆，向右拖动前进">
+        <i data-icon="compass"></i><div class="knob"></div>
+      </div>
+      <div class="skills">
+        <button id="touchSonar" aria-label="声呐"><i data-icon="ping"></i><span id="sonarTime">声呐</span></button>
+        <button id="touchDash" aria-label="冲刺"><i data-icon="dash"></i><span id="dashTime">冲刺</span></button>
+      </div>
+    </div>
   </main>
   <div id="overlay" hidden><section id="panel" role="dialog" aria-modal="true" aria-labelledby="heading"></section></div>
   <div id="loading">正在进入珊瑚花园…</div>
@@ -1872,14 +1998,20 @@ const Atlas=(()=>{
     depth:'M2 15Q4.5 12.8 7 15T12 15T17 15T22 15 M2 20Q4.5 17.8 7 20T12 20T17 20T22 20 M12 1V11 M8 7L12 11 16 7',
     expand:'M4 10V4H10M14 4H20V10M20 14V20H14M10 20H4V14',
     shrink:'M10 4V10H4M14 4V10H20M4 14H10V20M20 14H14V20',
+    compass:'M10.8 3.4 12 2.2l1.2 1.2 M20.6 10.8l1.2 1.2-1.2 1.2 M10.8 20.6l1.2 1.2 1.2-1.2 M3.4 10.8 2.2 12l1.2 1.2',
+    ping:'M12 11a1 1 0 1 1 0 2 1 1 0 1 1 0-2 M15.8 8.2a5.4 5.4 0 0 1 0 7.6 M8.2 8.2a5.4 5.4 0 0 0 0 7.6 M19 5a9.9 9.9 0 0 1 0 14 M5 5a9.9 9.9 0 0 0 0 14',
+    dash:'M3 8h3 M1 12h8 M3 16h3 M9 5l6 7-6 7 M16 5l6 7-6 7',
     close:'M5 5L19 19 M5 19L19 5',go:'M4 12H20M13 5L20 12 13 19'
   };
   const icon=name=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[name]}" ${name==='pause'?'fill="currentColor" stroke="none"':''}/></svg>`;
   document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
   const write=(id,v)=>{if($(id).textContent!==String(v))$(id).textContent=v};
   const keys=new Set(),down=(a,b)=>Number(keys.has(a)||keys.has(b));
-  const dx=()=>down('KeyD','ArrowRight')-down('KeyA','ArrowLeft');
-  const dy=()=>down('KeyS','ArrowDown')-down('KeyW','ArrowUp');
+  const touch=navigator.maxTouchPoints>0||matchMedia('(any-pointer: coarse)').matches;
+  const stick=$('joystick'),knob=stick.querySelector('.knob');
+  let finger=null,origin,stickX=0,stickY=0;
+  const dx=()=>down('KeyD','ArrowRight')-down('KeyA','ArrowLeft')||stickX;
+  const dy=()=>down('KeyS','ArrowDown')-down('KeyW','ArrowUp')||stickY;
   const controls=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight'];
   const pad=(n,len=2)=>String(n).padStart(len,'0');
   const storage={
@@ -1900,6 +2032,53 @@ const Atlas=(()=>{
     }else start(0)
   }
   const panel=$('panel'), overlay=$('overlay');
+  function releaseStick(e){
+    if(finger===null||e&&e.pointerId!==finger)return;
+    const id=finger;
+    finger=null;stickX=stickY=0;knob.style.transform='';
+    stick.classList.remove('held');
+    if(stick.hasPointerCapture(id))stick.releasePointerCapture(id)
+  }
+  function moveStick(e){
+    if(e.pointerId!==finger||!game||modal)return;
+    const x=e.clientX-origin.x,y=e.clientY-origin.y,range=origin.range;
+    const k=range/Math.max(range,Math.hypot(x,y));
+    knob.style.transform='translate('+(k*x)+'px,'+(k*y)+'px)';
+    // A small dead zone makes it easy to swim straight. At 45° both axes
+    // reach full speed, just as with two keys held down.
+    const axis=v=>Math.sign(v)*Dive.clamp((Math.abs(v*k)/range-.18)/.52,0,1);
+    stickX=axis(x);stickY=axis(y);
+    if(stickX||stickY)game.begin()
+  }
+  if(touch){
+    document.body.classList.add('touch');
+    $('touchControls').hidden=false;
+    stick.addEventListener('pointerdown',e=>{
+      if(finger!==null||!game||modal||e.button!==0)return;
+      e.preventDefault();Sound.start();
+      const r=stick.getBoundingClientRect();
+      origin={x:r.left+r.width/2,y:r.top+r.height/2,range:r.width*.3};
+      finger=e.pointerId;stick.setPointerCapture(finger);stick.classList.add('held');
+      moveStick(e)
+    });
+    stick.addEventListener('pointermove',moveStick);
+    for(const end of ['pointerup','pointercancel','lostpointercapture'])stick.addEventListener(end,releaseStick);
+    // Some mobile browsers grant audio activation on release only.
+    $('touchControls').addEventListener('pointerup',()=>{if(game&&!modal)Sound.start()});
+    for(const id of ['touchDash','touchSonar']){
+      function use(){
+        if(!game||modal)return;
+        Sound.start();game.begin();
+        if(id==='touchDash')game.dash(dx(),dy());else game.pulse();
+        hud()
+      }
+      $(id).addEventListener('pointerdown',e=>{
+        if(e.button!==0)return;
+        e.preventDefault();use()
+      });
+      $(id).addEventListener('click',e=>{if(e.detail===0)use()})
+    }
+  }
   function sound(flag){
     muted=flag;Sound.mute(flag);storage.set('mute',flag);
     $('mute').innerHTML=icon(flag?'silent':'volume');
@@ -1907,6 +2086,7 @@ const Atlas=(()=>{
     $('mute').setAttribute('aria-label',$('mute').title)
   }
   function adjust(){
+    releaseStick();
     const full=!!document.fullscreenElement;
     $('full').innerHTML=icon(full?'shrink':'expand');
     $('full').title=(full?'退出':'进入')+'全屏 (F)';
@@ -1924,8 +2104,15 @@ const Atlas=(()=>{
   function ability(id,time,max,label){
     const el=$(id);
     el.classList.toggle('used',time>0);
-    el.style.setProperty('--fill',100*(1-time/max)+'%');
-    write(id,time>0?(Math.ceil(time*10)/10).toFixed(1)+'s':label)
+    const fill=100*(1-time/max)+'%',cooldown=time>0?(Math.ceil(time*10)/10).toFixed(1)+'s':'';
+    el.style.setProperty('--fill',fill);
+    write(id,cooldown||label);
+    if(touch){
+      const btn=id==='dash'?$('touchDash'):$('touchSonar');
+      btn.classList.toggle('used',time>0);
+      btn.style.setProperty('--fill',fill);
+      write(id+'Time',cooldown||btn.getAttribute('aria-label'))
+    }
   }
   function hud(){
     const g=game;
@@ -1950,13 +2137,13 @@ const Atlas=(()=>{
   }
   const button=(id,label,main=false)=>`<button data-act="${id}" class="${main?'primary':''}">${label}</button>`;
   function show(mode,content){
-    modal=mode;keys.clear();overlay.hidden=false;$('hud').inert=true;
+    modal=mode;keys.clear();releaseStick();overlay.hidden=false;$('hud').inert=true;
     panel.classList.toggle('wide',mode==='guide'||mode==='atlas'||mode==='levels');panel.classList.toggle('is-map',mode==='levels');panel.innerHTML=content;
     panel.scrollTop=0;(panel.querySelector('.primary')||panel.querySelector('button')).focus({preventScroll:true});
     Sound.pause(mode==='guide'||mode==='pause'||mode==='atlas'||mode==='levels')
   }
   function hide(){
-    keys.clear();modal='';overlay.hidden=true;$('hud').inert=false;
+    keys.clear();releaseStick();modal='';overlay.hidden=true;$('hud').inert=false;
     panel.innerHTML='';last=performance.now();lag=0;Sound.pause(false)
   }
   function pause(){
@@ -1974,7 +2161,7 @@ const Atlas=(()=>{
       <div class="summary"><div><small>${game.cfg.name}</small><div class="big">${Math.floor(game.x)} / ${game.cfg.len} m</div></div>
       <div><small>本关最高分</small><div class="big">${best[game.level]||'—'}</div></div></div>
       <p>${game.cfg.note}</p>
-      <p class="tip">向右游至终点，途中尽量收集金贝。按 Esc 或 P 继续。</p>
+      <p class="tip">${touch?'向右推摇杆前进，右手轻点冲刺或声呐。':'向右游至终点，途中尽量收集金贝。按 Esc 或 P 继续。'}</p>
       <div class="choices">${button('resume','继续潜水',true)}${button('guide','潜水手册')}${button('map','选关')}${button('retry','重试本关')}</div>`)
   }
   function levelMenu(){
@@ -1987,7 +2174,7 @@ const Atlas=(()=>{
       <div id="maps">${Dive.levels.map((l,j)=>`<button class="zone"><img src="${asset(l.scene)}" alt=""><span class="zone-label"><b>${pad(j+1)}　${l.name}</b><small>${l.difficulty}　·　${l.len} m　·　${l.events.length} 波</small></span>${best[j]?'<em>'+Dive.grades(best[j])+'</em>':''}</button>`).join('')}</div>
       <div id="mapNote"></div>
       <div class="choices"><button class="primary" id="launch"></button>${button('resume','返回')}</div>
-      <p class="tip">方向键选择，Enter 开始。选关会从这一关重新累计本轮分数，各关最高分保留。</p>`);
+      <p class="tip">${touch?'轻点卡片选关，再点下方的开始按钮。':'方向键选择，Enter 开始。'}选关会从这一关重新累计本轮分数，各关最高分保留。</p>`);
     let index=game.level;
     const cards=[...panel.querySelectorAll('.zone')];
     function mark(n){
@@ -1995,7 +2182,7 @@ const Atlas=(()=>{
       const l=Dive.levels[index];
       cards.forEach((b,k)=>{b.setAttribute('aria-pressed',String(k===index));b.tabIndex=k===index?0:-1});
       $('mapNote').innerHTML=`<strong>${l.name}　·　预警 ${l.warning.toFixed(2)} 秒　·　受伤 −${l.damage}　·　最高分 ${best[index]||'—'}</strong><p>${l.note}</p>`;
-      write('launch','从第 '+pad(index+1)+' 关开始　↵');
+      write('launch','从第 '+pad(index+1)+' 关开始'+(touch?'':'　↵'));
       cards[index].focus({preventScroll:true})
     }
     cards.forEach((b,j)=>{
@@ -2015,7 +2202,7 @@ const Atlas=(()=>{
     if(modal!=='guide')back=modal;
     show('atlas',`<button class="round close" data-act="resume" aria-label="返回手册">${icon('close')}</button>
       <div class="eyebrow">深蓝潜行　 /　 大堡礁探险</div>
-      <div class="atlas-heading"><h2 id="heading">生物图鉴</h2>${button('guide','潜水手册　H')}</div>
+      <div class="atlas-heading"><h2 id="heading">生物图鉴</h2>${button('guide',touch?'潜水手册':'潜水手册　H')}</div>
       <div class="specimens"></div><div class="biology" aria-live="polite"></div>
       <p class="tip">点击或用方向键选择。共 21 种，点击学名查看来源。图中比例经过调整，攻击行为是游戏设定。</p>
       <p class="tip">海域与地形参考　<a href="https://www.gbrmpa.gov.au/learn/coral" target="_blank" rel="noopener noreferrer">大堡礁海洋公园管理局 ↗</a>　<a href="https://parks.qld.gov.au/parks/parks-whitsundays/things-to-do" target="_blank" rel="noopener noreferrer">昆士兰公园部门 ↗</a></p>`);
@@ -2026,12 +2213,13 @@ const Atlas=(()=>{
     if(modal&&modal!=='pause'&&modal!=='atlas')return;
     if(modal!=='atlas')back=modal;
     show('guide',`<button class="round close" data-act="resume" aria-label="关闭">${icon('close')}</button>
-    <div class="eyebrow">深蓝潜行　 /　 大堡礁探险</div><div class="atlas-heading"><h2 id="heading">潜水手册</h2>${button('atlas','生物图鉴　G')}</div>
+    <div class="eyebrow">深蓝潜行　 /　 大堡礁探险</div><div class="atlas-heading"><h2 id="heading">潜水手册</h2>${button('atlas',touch?'生物图鉴':'生物图鉴　G')}</div>
     <p>向右游过十段礁区。生命和气量均有剩余时抵达终点即可过关。靠近金贝自动收集，蓝色气瓶能补充 15% 气量。避开红色预警带，其他鱼群可以放心穿过。</p>
     <div class="guidekeys">
-      <b>WASD / 方向键</b><span>上下左右游动，松开后缓慢停下。第一次游动或使用技能时开始耗气。</span>
-      <b>Shift</b><span>向移动方向冲刺，期间免伤 0.42 秒，冷却 3 秒。</span>
-      <b>Space 空格</b><span>声呐驱散正在预警或袭击的生物，冷却 8 秒。</span>
+      ${touch?'<b>双手操作</b><span>左手推摇杆，右手同时轻点技能。横屏视野更宽。点顶部关卡名可选关，点右上角暂停。</span>':''}
+      <b>${touch?'摇杆<br>':''}WASD / 方向键</b><span>上下左右游动，松开后缓慢停下。第一次游动或使用技能时开始耗气。</span>
+      <b>${touch?'冲刺 / ':''}Shift</b><span>向移动方向冲刺，期间免伤 0.42 秒，冷却 3 秒。</span>
+      <b>${touch?'声呐 / 空格':'Space 空格'}</b><span>声呐驱散正在预警或袭击的生物，冷却 8 秒。</span>
       <b>Esc / P</b><span>暂停或继续。按 H 切换手册，M 切换声音，F 切换全屏。</span>
       <b>L / G</b><span>L 查看十关航线并选关，G 查看 21 种生物。选关后从所选关卡开始新一轮。</span>
       <b>Enter</b><span>结算时进入下一关，失败时重试。菜单可用 Tab 选择按钮。</span>
@@ -2040,7 +2228,7 @@ const Atlas=(()=>{
     <h3>单关评分</h3>
     <p>航程最高 4,000 分，每枚金贝 200 分，共 18 枚。过关后每点生命奖励 15 分，剩余气量每 1% 奖励 11.25 分，最多 900 分。满分 10,000 分。</p>
     <p>S ≥ 9,000　　A ≥ 7,600　　B ≥ 6,000　　C ＜ 6,000</p>
-    <p class="tip">场景取材于澳大利亚大堡礁。主动追击、声呐、补气和深度数值均为游戏设计。按 G 查看图鉴，点学名可以查阅物种资料。</p>
+    <p class="tip">场景取材于澳大利亚大堡礁。主动追击、声呐、补气和深度数值均为游戏设计。打开生物图鉴，点学名可以查阅物种资料。</p>
     <div class="choices">${button('resume',back?'返回暂停菜单':'返回潜水',true)}</div>`)
   }
   function finish(won){
@@ -2060,8 +2248,8 @@ const Atlas=(()=>{
       ${won?'<div class="grade">'+Dive.grades(g.points)+'</div>':'<div>受伤 '+g.hits+' 次</div>'}</div>
       ${rows(parts)}
       ${cleared?'<h3>本轮总分　'+totals.reduce((a,b)=>a+b,0).toLocaleString('en-US')+' / '+((N-first)*10000).toLocaleString('en-US')+'</h3>':''}
-      <p>${won?'本关最高分 '+best[i]+(next?'　 ·　下一关　'+next.name+'<br>'+next.note:'　 ·　本轮完成 '+(N-first)+' 关，共 '+Dive.levels.slice(first).reduce((s,l)=>s+l.len,0)+' m。'):g.hp?'沿途碰到蓝色气瓶可恢复气量。试着减少折返，利用冲刺缩短航程用时。':'红色预警出现后，尽快离开攻击路线。空格可以驱散已经出现的敌人。'}</p>
-      <div class="choices">${button(nextStep,(!won?'重新挑战':cleared?'再潜一次':'下一关')+'　↵',true)}${won?button('retry','重试本关'):''}</div>`)
+      <p>${won?'本关最高分 '+best[i]+(next?'　 ·　下一关　'+next.name+'<br>'+next.note:'　 ·　本轮完成 '+(N-first)+' 关，共 '+Dive.levels.slice(first).reduce((s,l)=>s+l.len,0)+' m。'):g.hp?'沿途碰到蓝色气瓶可恢复气量。试着减少折返，利用冲刺缩短航程用时。':'红色预警出现后，尽快离开攻击路线。声呐可以驱散已经出现的敌人。'}</p>
+      <div class="choices">${button(nextStep,(!won?'重新挑战':cleared?'再潜一次':'下一关')+(touch?'':'　↵'),true)}${won?button('retry','重试本关'):''}</div>`)
   }
   function act(name){
     Sound.start();
@@ -2112,7 +2300,7 @@ const Atlas=(()=>{
   });
   window.addEventListener('keyup',e=>keys.delete(e.code));
   function blur(){
-    keys.clear();if(game?.state==='play'&&!modal)pause();
+    keys.clear();releaseStick();if(game?.state==='play'&&!modal)pause();
   }
   window.addEventListener('blur',blur);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)blur()});
@@ -2136,6 +2324,41 @@ const Atlas=(()=>{
   }))).then(()=>{
     sea=new Sea($('sea'),img);sound(muted);resumeRun();$('loading').hidden=true;requestAnimationFrame(frame)
   }).catch(e=>{console.error(e);$('loading').textContent='加载失败，请完整解压工程后重新打开 index.html。'})
+})();
+
+</script>
+<script>
+// This script is only in the HTTPS edition, never the Electron or standalone HTML game.
+(async()=>{
+  const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  let notice,remove;
+  const notify = (state,message)=>{
+    document.documentElement.dataset.offline=state;
+    if(!standalone && !navigator.maxTouchPoints)return;
+    if(!notice){
+      notice=document.createElement('div');
+      notice.setAttribute('role','status');
+      notice.id='offlineNotice';
+      document.body.appendChild(notice);
+    }
+    notice.textContent=message;
+    clearTimeout(remove);
+    remove=setTimeout(()=>{notice.remove();notice=null},state==='ready'?3200:5600);
+  };
+  try{
+    if(!('serviceWorker' in navigator))throw Error('unsupported');
+    const registration=await navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'});
+    if(!registration.active && standalone)notify('loading','正在保存十关离线内容…');
+    await Promise.race([
+      navigator.serviceWorker.ready,
+      new Promise((_,reject)=>setTimeout(()=>reject(Error('Offline setup timeout')),90000))
+    ]);
+    const saved=await caches.match(new URL('index.html',registration.scope).href);
+    if(!saved)throw Error('Offline cache unavailable');
+    notify('ready','十关已就绪，可离线游玩');
+  }catch{
+    notify('unavailable','离线内容尚未保存，请联网后重新打开');
+  }
 })();
 
 </script>
